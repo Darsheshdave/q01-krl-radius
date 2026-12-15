@@ -1,0 +1,10 @@
+theme: jekyll-theme-cayman
+title: Calibrating the KL radius in robust EIG
+description: "Data Mining, Fall 2026 · Research question Q01 · Darshesh Dave"
+markdown: kramdown
+exclude:
+  - reig_rule.py
+  - diagnostics.py
+  - make_figures.py
+  - REPRODUCTION.md
+  - README.md
