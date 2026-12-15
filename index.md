@@ -39,7 +39,7 @@ $$I_\varepsilon(\xi)\;=\;\sup_{\lambda>0}\Big[-\lambda\log\frac1n\sum_{i=1}^n e^
 
 Three difficulties shaped the project.
 
-**(a) Near-ties plus noise make the winner a coin flip.** Many designs have almost the same EIG (Figure 1). With few samples the noisy winner is often not the true winner, and the estimator is also *biased upward* in a design-dependent way (NMC bias grows as likelihoods get sharper), so the argmax is lured toward sharp, noisy designs.
+**(a) Near-ties plus noise make the winner a coin flip.** Many designs have almost the same EIG (Figure 1). With few samples the noisy winner is often not the true winner, and the estimator is also *biased upward* in a design-dependent way (the NMC bias grows as likelihoods get sharper), which can favor designs with sharp likelihoods. So noise does not just shuffle the ranking, it can push it in a particular direction.
 
 ![True EIG of the 40 designs in each model](assets/fig1_true_eig.png)
 *Figure 1. True EIG (by quadrature) of the 40 designs per model; star = best design. Truth is used only to score regret. No rule sees it.*
@@ -81,7 +81,7 @@ All robust values $$I_\varepsilon$$ are computed from $$g^{\text{high}}$$. I sol
 
 **Baselines.** $$\varepsilon=0$$, and prespecified $$\varepsilon=0.1$$ and $$\varepsilon=1$$. Pick $$\hat\xi=\arg\max_\xi I_\varepsilon(\xi)$$.
 
-**Rule B (discrepancy).** The two estimators bracket the truth, so their gap measures sampling error. Take the smallest $$\varepsilon$$ on a grid whose *average penalty* equals the *average gap*:
+**Rule B (discrepancy).** The two estimators tend to bracket the truth (in expectation, not run by run), so their gap is a measure of sampling error. Take the smallest $$\varepsilon$$ on a grid whose *average penalty* equals the *average gap*:
 
 $$\hat\varepsilon_B=\min\Big\{\varepsilon\in\mathcal E:\ \tfrac1{|\Xi|}\sum_{\xi}\big(I_0(\xi)-I_\varepsilon(\xi)\big)\ \ge\ \tfrac1{|\Xi|}\sum_\xi\big(\bar g^{\text{high}}(\xi)-\bar g^{\text{low}}(\xi)\big)\Big\},\qquad \hat\xi_B=\arg\max_\xi I_{\hat\varepsilon_B}(\xi).$$
 
@@ -156,7 +156,7 @@ What the numbers show:
 | bump | 0.0670 | 0.0165 | 0.0041 | 0.0009 | 0.0002 |
 | sigmoid | 0.0587 | 0.0140 | 0.0029 | 0.0006 | 0.0002 |
 
-*Average ε chosen by Rule B.* It falls roughly fourfold per doubling of $$n_0$$: hedging when data are thin, almost none when data are plentiful. Rule A's radius stays an order of magnitude or more larger (in my re-run roughly 0.05–0.2 across budgets).
+*Average ε chosen by Rule B.* It falls roughly fourfold per doubling of $$n_0$$: hedging when data are thin, almost none when data are plentiful. Rule A's radius stays much larger and shrinks only slowly (in my re-run roughly 0.05–0.2 across budgets, against 0.0002 for Rule B at $$n_0=128$$).
 
 ### 4.4 Checking the mechanism
 
@@ -165,13 +165,13 @@ If Rule B works because it matches the penalty to the sampling gap, three things
 ![Penalty curve versus eps with sampling gap](assets/fig5_penalty_vs_gap.png)
 *Figure 5. Average penalty $$\tfrac1{|\Xi|}\sum_\xi(I_0-I_\varepsilon)$$ against ε (solid), and the average gap between the NMC and contrastive estimators (dotted). Dots mark where they cross, i.e. Rule B's radius (on a continuous grid).*
 
-1. **The penalty is ∝ √ε** over four decades (curves parallel to the dashed line). This supports the small-ε expansion in practice.
+1. **The penalty is ∝ √ε** over several decades of ε (curves parallel to the dashed line), flattening only as ε approaches 1. This supports the small-ε expansion in practice.
 2. **The sampling gap shrinks about 2.2× per doubling of $$n_0$$** (bump: 0.303, 0.134, 0.063, 0.028, 0.013 nats from $$n_0=8$$ to 128). Since the penalty goes like $$\sqrt\varepsilon$$, matching it to the gap makes $$\varepsilon\propto\text{gap}^2$$, i.e. a fall of about 4–5× per doubling, as Figure 4 shows.
 3. **…but the quadratic formula is not accurate at small budgets.** The small-ε heuristic with the measured gap and score variance, $$\text{gap}^2/(2\,\mathrm{Var}\,g)$$, predicts $$\varepsilon\approx0.016$$ at $$n_0=8$$ (bump), while Rule B actually picks 0.067. At $$n_0=128$$ it predicts 0.00015 against 0.0002 chosen. So the intuition is good for large budgets and underestimates the radius when $$\varepsilon$$ is no longer small. This is one reason I describe the expansion as a heuristic.
 
 ## 5. How I used AI
 
-**Tools and workflow.** An AI chat assistant (with code execution) used for reading the papers, deriving the KL dual, writing simulation and quadrature code, and drafting tables and figures. No autonomous agents. I worked in a loop:
+**Tools and workflow.** I used an AI chat assistant (with code execution) to read the papers, derive the KL dual, write simulation and quadrature code, and draft tables and figures. I did not build autonomous agents. I worked in a loop:
 
 | step | what it looked like here |
 |---|---|
@@ -230,7 +230,7 @@ python diagnostics.py
 python make_figures.py
 ```
 
-**Reproduction check.** The tables in this post are the numbers I reported (`data/reported_tables.csv`). Because Monte Carlo results depend on the random stream, re-running `reig_rule.py` with its fixed seed gives slightly different numbers. They agree with the printed tables within Monte Carlo error: across all 50 regret cells the mean absolute difference is 0.64 combined standard errors, the largest is 2.1, and Rule B's average radius is 0.069 / 0.017 / 0.0040 / 0.0010 / 0.0002 (bump) against 0.067 / 0.0165 / 0.0041 / 0.0009 / 0.0002 here. See `REPRODUCTION.md` for the full comparison. Every qualitative conclusion above holds in the re-run.
+**Reproduction check.** The tables in this post are the numbers I reported (`data/reported_tables.csv`). Because Monte Carlo results depend on the random stream, re-running `reig_rule.py` with its fixed seed gives slightly different numbers. They agree with the printed tables within Monte Carlo error: across all 50 regret cells the mean absolute difference is 0.64 combined standard errors, the largest is 2.1, and Rule B's average radius is 0.069 / 0.017 / 0.0040 / 0.0010 / 0.0002 (bump) against the reported 0.067 / 0.0165 / 0.0041 / 0.0009 / 0.0002. See `REPRODUCTION.md` for the full comparison. Every qualitative conclusion above holds in the re-run.
 
 ## References
 
